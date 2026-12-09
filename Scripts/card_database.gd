@@ -15,7 +15,8 @@ const CARDS = {
 	"Sword": preload("res://Cards/sword.tres"),
 	"SmThrall": preload("res://Cards/smthrall.tres"),
 	"MdThrall": preload("res://Cards/mdthrall.tres"),
-	"LgThrall": preload("res://Cards/lgthrall.tres")
+	"LgThrall": preload("res://Cards/lgthrall.tres"),
+	"Stake": preload("res://Cards/stake.tres")
 }
 
 # returns a loaded .tres file of a card after matching it by name

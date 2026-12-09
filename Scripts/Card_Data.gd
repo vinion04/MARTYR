@@ -13,7 +13,8 @@ enum CardArchetype {
 	RECKLESS_ARSENAL,
 	COMBAT_MEDICINE,
 	THRALL,
-	CURSE
+	CURSE,
+	STAKE
 }
 
 enum EffectType {
@@ -24,7 +25,8 @@ enum EffectType {
 	DRAW_CARD,	# smoke bomb
 	SHIELD,		# body armor
 	SUMMON,		# place thrall
-	CURSE_EFFECT	# curse (?)
+	CURSE_EFFECT,	# curse (?)
+	STAKE
 }
 
 # card data

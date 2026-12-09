@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://cstcd0iife02l"]
+
+[ext_resource type="Script" uid="uid://dnoged02fqnwx" path="res://Scripts/card_data.gd" id="2_2ap7d"]
+
+[resource]
+script = ExtResource("2_2ap7d")
+card_id = "Stake"
+category = 5
+effect_type = 8
+metadata/_custom_type_script = "uid://dnoged02fqnwx"

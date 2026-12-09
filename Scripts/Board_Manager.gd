@@ -74,3 +74,10 @@ func get_player_cards():
 		if card:
 			cards.append(card)
 	return cards
+	
+# can the wooden stake be placed in this lane (helper function)
+func can_stake(slot: CardSlot) -> bool:
+	var lane = player_slots.find(slot)
+	# must be a player slot (not -1)
+	# lane must be open on vampire's side
+	return lane != -1 and is_open(vampire_slots[lane])

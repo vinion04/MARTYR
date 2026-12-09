@@ -4,16 +4,20 @@ extends Node2D
 
 # signal for when vampire dies
 signal died
+# for when vampire health is low enough to insta kill
+signal stake_threshold_reached
 
 # ----- VARIABLES -----
 # chance weights for each thrall to be drawn
 var thrall_weights := {"SmThrall": 40, "MdThrall": 30, "LgThrall": 30}
+# hp vamp needs to be at to be insta killed
+@export var stake_threshold: int = 5
 # board manager
 @onready var board_manager_ref = $"../BoardManager"
 # player hud reference
 @onready var player_hud_ref = $"../HUDLayer/PlayerHUD"
 # set max vampire hp
-@export var max_hp: int = 3
+@export var max_hp: int = 20
 var hp: int = max_hp
 # sound queue for drawing
 @onready var draw_sound: AudioStreamPlayer2D = $DrawSound2
@@ -127,3 +131,7 @@ func set_hp(value: int):
 func take_damage(damage):
 	print("vampire health: " + str(hp))
 	set_hp(hp - damage)
+	# checks if its at insta kill level
+	if hp > 0 and hp <= stake_threshold:
+		# emit a signal to game_manager
+		stake_threshold_reached.emit()

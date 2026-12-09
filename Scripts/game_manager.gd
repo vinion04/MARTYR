@@ -11,6 +11,8 @@ const CARD_SCENE_PATH = "res://Scenes/Card.tscn"
 # ----- VARIABLES -----
 enum State { SETUP, DRAW, PLAYER_TURN, COMBAT, VAMPIRE_TURN, GAME_OVER, GAME_WIN, PAUSE}
 var state: State = State.SETUP
+# does the player have access to stake or not
+var stake_pending := false
 # player health reference
 var player_manager_ref
 # vampire health reference
@@ -28,6 +30,8 @@ var state_before: State
 func _ready() -> void:
 	# connect deck drawn signal
 	$PlayerDeck.connect("player_draw", on_player_card_drawn)
+	# connect to vampire manager insta kill signal, setting stake_pending to true
+	$VampireManager.stake_threshold_reached.connect(func(): stake_pending = true)
 	# set player health reference and connect to signal
 	player_manager_ref = $PlayerManager
 	player_manager_ref.died.connect(on_player_died)
@@ -89,8 +93,27 @@ func enter_setup():
 
 # func for player to draw a card before turn
 func enter_draw():
+	# incase deck is empty, this will still happen
+	deal_stake_if_pending()
 	# now player can draw, must draw before playing cards
 	$PlayerDeck.drawn_card_this_turn = false
+	
+# func to deal wooden stake if vamp health is low enough
+func deal_stake_if_pending():
+	if not stake_pending:
+		return
+	stake_pending = false
+	# player drew the wooden stake card
+	$PlayerDeck.drawn_card_this_turn = false
+	# make sure the player doesn't get a second one
+	for c in $PlayerHand.hand:
+		if c.data.effect_type == CardData.EffectType.STAKE:
+			return
+	# create card and add data
+	var card = preload(CARD_SCENE_PATH).instantiate()
+	$CardManager.add_child(card)
+	card.setup(CardDatabase.get_card("Stake"))
+	$PlayerHand.add_card_to_hand(card, 0.5)
 
 # after signal is received for card drawn, move to player turn
 func on_player_card_drawn():

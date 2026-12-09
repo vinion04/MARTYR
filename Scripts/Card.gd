@@ -48,6 +48,37 @@ func restore_health(value: int):
 
 # used for card to take damage
 func take_damage(amount):
-	# take damage and update health on card
-	current_health -= amount
+	# take damage and update health on card, clamp at zero
+	current_health = max(current_health - amount, 0)
 	$Health.text = str(current_health)
+	
+# CARD ANIMATIONS FOR COMBAT (using tween)
+
+# card lunges to lane it is attacking
+func lunge_to(target_pos: Vector2):
+	z_index = 10	# position above other cards
+	var tween = create_tween()
+	tween.tween_property(self, "global_position", 
+		global_position.lerp(target_pos, 0.5), 0.12).set_ease(Tween.EASE_IN)
+	await tween.finished
+	
+# card slides back to slot
+func return_home():
+	var home = current_slot.global_position if current_slot else global_position
+	var tween = create_tween()
+	tween.tween_property(self, "global_position", home, 0.15).set_ease(Tween.EASE_OUT)
+	await tween.finished
+	z_index = 1
+	
+# card flashes red and shakes when hit
+func play_hit():
+	var start = global_position
+	modulate = Color(1, 0.35, 0.35)
+	var tween = create_tween()
+	for i in 3:
+		tween.tween_property(self, "global_position", start + Vector2(6, 0), 0.04)
+		tween.tween_property(self, "global_position", start - Vector2(6, 0), 0.04)
+	tween.tween_property(self, "global_position", start, 0.04)
+	tween.parallel().tween_property(self, "modulate", Color.WHITE, 0.3)
+	await tween.finished
+		
