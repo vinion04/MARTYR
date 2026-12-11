@@ -19,13 +19,7 @@ enum CardArchetype {
 
 enum EffectType {
 	DAMAGE,		# bow, dagger, brass knuckles, crossbow, sword, etc.
-	HEAL,		# bandage, herbs, elixer, blood bag
-	BLOCK_LANE,	# crucifix
-	DISABLE_ENEMY,	# holy water
-	DRAW_CARD,	# smoke bomb
-	SHIELD,		# body armor
-	SUMMON,		# place thrall
-	CURSE_EFFECT,	# curse (?)
+	HEAL,		# bandage, blood bag
 	STAKE
 }
 

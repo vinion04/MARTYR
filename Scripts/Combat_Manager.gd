@@ -29,6 +29,12 @@ func player_attack_phase():
 		if p_card == null:
 			continue
 			
+		# if this card is a wooden stake card being played, win!
+		if p_card.data.effect_type == CardData.EffectType.STAKE:
+			await p_card.lunge_to(board_manager_ref.vampire_slots[lane].global_position)
+			$"../VampireManager".set_hp(0)   # instant kill vampire wins the game
+			return
+			
 		# store the heal if present, and destory after use
 		if p_card.data.self_heal > 0:
 			$"../PlayerManager".get_heals(p_card.data.self_heal)
@@ -71,11 +77,13 @@ func vampire_attack_phase():
 		# if there's no vamp card, move on
 		if v_card == null:
 			continue
+			
 		# store the damage of the vamp card
 		var dmg = get_attack(v_card)
 		var target_pos = board_manager_ref.player_slots[lane].global_position
 		await v_card.lunge_to(target_pos)
 		v_card.return_home() 
+		
 		# if there is a player card, take damage
 		if p_card:
 			p_card.take_damage(dmg)

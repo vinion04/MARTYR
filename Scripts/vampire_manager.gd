@@ -4,6 +4,7 @@ extends Node2D
 
 # signal for when vampire dies
 signal died
+signal damaged
 # for when vampire health is low enough to insta kill
 signal stake_threshold_reached
 
@@ -11,7 +12,7 @@ signal stake_threshold_reached
 # chance weights for each thrall to be drawn
 var thrall_weights := {"SmThrall": 40, "MdThrall": 30, "LgThrall": 30}
 # hp vamp needs to be at to be insta killed
-@export var stake_threshold: int = 5
+@export var stake_threshold: int = 10
 # board manager
 @onready var board_manager_ref = $"../BoardManager"
 # player hud reference
@@ -31,7 +32,7 @@ const CARD_SCENE_PATH = "res://Scenes/Card.tscn"
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	pass
+	damaged.connect(player_hud_ref.show_vampire_damage)
 	
 # picks a thrall at random (using the weights)
 func pick_thrall():
@@ -129,9 +130,11 @@ func set_hp(value: int):
 
 # decrements vampire health
 func take_damage(damage):
-	print("vampire health: " + str(hp))
-	set_hp(hp - damage)
-	# checks if its at insta kill level
-	if hp > 0 and hp <= stake_threshold:
-		# emit a signal to game_manager
-		stake_threshold_reached.emit()
+	if hp >= 10:
+		print("vampire health: " + str(hp))
+		damaged.emit()
+		set_hp(hp - damage)
+		# checks if its at insta kill level
+		if hp > 0 and hp <= stake_threshold:
+			# emit a signal to game_manager
+			stake_threshold_reached.emit()

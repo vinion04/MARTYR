@@ -4,7 +4,7 @@ extends Node2D
 class_name GameManager
 
 # ----- CONSTANTS -----
-const STARTING_HAND_SIZE = 5
+const STARTING_HAND_SIZE = 4
 # to reload card
 const CARD_SCENE_PATH = "res://Scenes/Card.tscn"
 

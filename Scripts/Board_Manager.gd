@@ -81,3 +81,10 @@ func can_stake(slot: CardSlot) -> bool:
 	# must be a player slot (not -1)
 	# lane must be open on vampire's side
 	return lane != -1 and is_open(vampire_slots[lane])
+	
+func destroy_card_in(slot: CardSlot):
+	# if there is an old card in slot, remove it
+	var old = board.get(slot)
+	if old:
+		remove_card(slot)
+		old.queue_free()

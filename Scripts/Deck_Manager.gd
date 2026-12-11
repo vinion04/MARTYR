@@ -18,12 +18,11 @@ const DECK_LIST := {
 	"Sword": 7,
 	"Crossbow": 7,
 	"Dagger": 7, 
-	"Bandage": 5,
+	"Bandage": 6,
 	"BallAndChain": 6,
 	"Bloodbag": 3,
 	"Bow": 5,
-	"Elixer": 2,
-	"Molotov": 3,
+	"Molotov": 4,
 }
 # card draw speed from deck
 const DRAW_SPEED = .5

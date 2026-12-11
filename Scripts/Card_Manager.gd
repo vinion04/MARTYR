@@ -88,7 +88,18 @@ func finish_drag():
 	if card_being_dragged:
 		# check if there is a card slot to be dropped into
 		var card_slot_found = raycast_check_for_slot()
-		if card_slot_found and board_manager_ref.can_player_place(card_slot_found):
+		var is_stake = card_being_dragged.data.effect_type == CardData.EffectType.STAKE
+		var valid = false
+		if card_slot_found:
+			# if the card is a stake, can it place in slot ?
+			if is_stake:
+				valid = board_manager_ref.can_stake(card_slot_found)
+			else:
+				valid = board_manager_ref.can_player_place(card_slot_found)
+		if valid:
+			if is_stake:
+				# destory card to place stake
+				board_manager_ref.destroy_card_in(card_slot_found)
 			# card removed from player hand
 			player_hand_ref.remove_card_from_hand(card_being_dragged)
 			board_manager_ref.place_card(card_being_dragged, card_slot_found)

@@ -6,5 +6,5 @@
 script = ExtResource("2_2ap7d")
 card_id = "Stake"
 category = 5
-effect_type = 8
+effect_type = 2
 metadata/_custom_type_script = "uid://dnoged02fqnwx"
