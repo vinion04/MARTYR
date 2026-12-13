@@ -4,7 +4,7 @@ extends Node2D
 class_name GameManager
 
 # ----- CONSTANTS -----
-const STARTING_HAND_SIZE = 4
+const STARTING_HAND_SIZE = 5
 # to reload card
 const CARD_SCENE_PATH = "res://Scenes/Card.tscn"
 
@@ -221,9 +221,12 @@ func build_snapshot():
 func apply_snapshot(snap: Dictionary):
 	# clear the deck 
 	$PlayerDeck.player_deck.clear()
+	# set player and vampire health
 	$PlayerManager.set_hp(snap.player_hp)
 	$VampireManager.set_hp(snap.vampire_hp)
+	# did the player draw this turn
 	$PlayerDeck.drawn_card_this_turn = bool(snap.player_drawn)
+	# create arrays to store hands
 	var p_hand_rows: Array = []
 	var v_hand_rows: Array = []
 	# one row in the cards table
@@ -236,8 +239,7 @@ func apply_snapshot(snap: Dictionary):
 		match row.zone:
 			"deck":
 				# save card back into player deck
-				if row.owner == "player":
-					$PlayerDeck.player_deck.append(row.card_id)
+				$PlayerDeck.player_deck.append(row.card_id)
 			"hand":
 				# save rows associated to vampire or player
 				if row.owner == "vampire":

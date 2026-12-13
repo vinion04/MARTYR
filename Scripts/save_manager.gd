@@ -3,7 +3,12 @@
 # Claude AI helped with formatting what I should have in my tables
 extends Node
 
+# ----- CONSTANTS -----
+# secret that gets mixed into the fingerprint 
+const SECRET := "HSKDf9we9siudy923kjsvSAdhkj92387hdsKAJSD"
+
 # ----- VARIABLES
+# this holds the database connection
 var database: SQLite
 # store snapshot to survive scene change and load correctly
 var pending_snapshot: Dictionary = {}
@@ -25,7 +30,8 @@ func create_tables():
 		"id": {"data_type": "int", "primary_key": true, "not_null": true},
 		"player_hp": {"data_type": "int", "not_null": true},
 		"vampire_hp": {"data_type": "int", "not_null": true},
-		"player_drawn": {"data_type": "bool", "not_null": true}
+		"player_drawn": {"data_type": "int", "not_null": true},
+		"signature": {"data_type": "text", "not_null": true}
 	})
 	# create a cards table to keep track of what cards are on the board and their health
 	database.create_table("cards", {
@@ -51,9 +57,10 @@ func save_game(snapshot):
 		"id": 1,
 		"player_hp": snapshot.player_hp,
 		"vampire_hp": snapshot.vampire_hp,
-		"player_drawn": snapshot.player_drawn
+		"player_drawn": snapshot.player_drawn,
+		"signature": make_signature(snapshot)
 	})
-	# for every card in game
+	# loops over every card in snapshot and writes one row for each
 	for card in snapshot.cards:
 		database.insert_row("cards", {
 			"owner": card.owner, "zone": card.zone, "position": card.position, "slot_index": card.slot_index,
@@ -85,9 +92,15 @@ func load_game():
 		"player_drawn": data.player_drawn,
 		"cards": []
 	}
-	# save cards as new copies
+	# fetches every card row sorted by zone and then 
+	# position so the deck and hand come bakc in their saved order
 	database.query("SELECT * FROM cards ORDER BY zone, position;")
-	snapshot.cards = database.query_result.duplicate(true)
+	snapshot.cards = database.query_result
+	# check if the signature created from loaded snapshot
+	#  is the same as the signature that was stored
+	if make_signature(snapshot) != str(data.signature):
+		push_warning("Save file was changed, not loading it")
+		return {}
 	return snapshot
 	
 # for use on continue game button
@@ -96,11 +109,14 @@ func continue_game():
 	# if there is no game save to load
 	if snapshot.is_empty():
 		return
+	# store the snapshot so GameManager._read() can find the data waiting
 	pending_snapshot = snapshot
+	# change scene to main
 	get_tree().change_scene_to_file("res://Scenes/main.tscn")
 	
 # for use on new game button
 func new_game():
+	# clears the holding spot
 	pending_snapshot = {}
 	get_tree().change_scene_to_file("res://Scenes/main.tscn")
 	
@@ -108,3 +124,20 @@ func new_game():
 func delete_save():
 	database.query("DELETE FROM game_state;")
 	database.query("DELETE FROM cards;")
+	
+# this integrity check was assisted with Claude AI,
+# i used AI to help me understand how to build the skeleton of the function
+# and edit to work with my own project
+
+# takes in the snapshot, and gives back a string
+func make_signature(s: Dictionary) -> String:
+	var lines: Array = []
+	# loops through every card and makes one card into a line of text
+	for c in s.cards:
+		lines.append("%s,%s,%d,%d,%s,%d,%d" % [c.owner, c.zone, int(c.position),
+		int(c.slot_index), c.card_id, int(c.current_health), int(c.get("has_fought", 0))])
+	lines.sort()
+	# builds one long string of everything else in the save
+	var text = "%d|%d|%d|%s" % [int(s.player_hp), int(s.vampire_hp), int(s.player_drawn), "|".join(lines)]
+	# puts the secret at the front of the text, then uses a hash
+	return (SECRET + text).sha256_text()

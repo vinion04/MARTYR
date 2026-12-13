@@ -6,7 +6,9 @@
 [resource]
 script = ExtResource("2_0e4c3")
 card_id = "Dagger"
+category = 1
 art = ExtResource("1_ubspo")
 attack = 4
 health = 2
+self_damage = 2
 metadata/_custom_type_script = "uid://dnoged02fqnwx"

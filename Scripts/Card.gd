@@ -37,6 +37,9 @@ func setup(card_data: CardData):
 		$Health.text = "0"
 	else: 
 		$Health.text = str(data.health)
+	if data.self_heal > 0:
+		$Health.text = str(data.self_heal)
+		$Health.modulate = Color.WEB_GREEN
 	$Desc.text = CardData.CardArchetype.keys()[data.category].capitalize()
 	# set corresponding image
 	item_sprite.texture = data.art
