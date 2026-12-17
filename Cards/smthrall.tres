@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="CardData" format=3 uid="uid://cmjjyyw6lp424"]
 
+[ext_resource type="Texture2D" uid="uid://gai1htmbyej1" path="res://Sprites/Item Sprites/ThrallImg.png" id="1_22yxa"]
 [ext_resource type="Script" uid="uid://dnoged02fqnwx" path="res://Scripts/card_data.gd" id="1_vjrav"]
 
 [resource]
@@ -7,6 +8,7 @@ script = ExtResource("1_vjrav")
 card_owner = 1
 card_id = "SmThrall"
 category = 3
+art = ExtResource("1_22yxa")
 attack = 2
 health = 3
 metadata/_custom_type_script = "uid://dnoged02fqnwx"

@@ -46,8 +46,10 @@ func setup(card_data: CardData):
 	
 # for reloading the card with saved health amount (not base health)
 func restore_health(value: int):
-	current_health = value
-	$Health.text = str(current_health)
+	if data.self_heal > 0:
+		$Health.text = str(data.self_heal)
+	else:
+		$Health.text = str(current_health)
 
 # used for card to take damage
 func take_damage(amount):
